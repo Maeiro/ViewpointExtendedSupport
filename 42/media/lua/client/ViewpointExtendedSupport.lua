@@ -55,7 +55,7 @@ if PZAPI and PZAPI.ModOptions then
     modOptions:addTitle("Startup")
     options.closeExtractionTrackerOnLoad = modOptions:addTickBox("CloseExtractionTrackerOnLoad", "Start Wolf Extraction Quest tracker closed", true)
     options.skipSetup = modOptions:addTickBox("SkipSetupWizard", "Skip Viewpoint startup setup screen", false)
-    options.startViewpoint = modOptions:addTickBox("StartViewpointOnGameStart", "Start Viewpoint automatically when entering a game", false)
+    options.startViewpoint = modOptions:addTickBox("StartViewpointOnGameStart", "Start Viewpoint automatically when entering a game", true)
 
     modOptions:addTitle("Diagnostics")
     options.diagnostics = modOptions:addTickBox("CursorDiagnostics", "Enable diagnostic logging", false)
@@ -1159,7 +1159,7 @@ Events.OnGameStart.Add(function()
     installViewpointVanillaMenuIconsIntegration()
     installLazyInteractionOptions()
     installCompanionDogTagProjection()
-    if optionValue(options.startViewpoint, false) and Support and Support.enableViewpoint then
+    if optionValue(options.startViewpoint, true) and Support and Support.enableViewpoint then
         Support.enableViewpoint()
     end
 end)

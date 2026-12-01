@@ -2,7 +2,7 @@
 
 Optional compatibility bridge for Viewpoint on Project Zomboid Build 42.
 
-Current version: 0.4.57.
+Current version: 0.4.58.
 
 The mod uses ZombieBuddy's ByteBuddy runtime patching API and does not modify the Viewpoint JAR. It adds vehicle camera switching, optional cascading Viewpoint interaction menus, Simple Context Menu Icons integration, hold-to-use free mouse mode, UI cursor activation, Ergonomic UI integration, and cursor/reticle visibility that follows the actual free-cursor state. Viewpoint controls mouse and reticle visibility while driving. Hold-to-use free mouse mode is enabled by default on Mouse Button 4; its configurable bind can use Shift, Ctrl, Alt, or combinations. Hold-to-use free mouse mode leaves Viewpoint's middle-mouse cursor toggle intact. Firearm aiming, targeting, and projectile visuals are left entirely to Viewpoint.
 
@@ -21,6 +21,8 @@ By default, Viewpoint shows a single `View options` row when you look at an inte
 Nearby Viewpoint interaction targets can be cycled with the Left and Right arrow keys or Alt+mouse wheel by default. The scroll modifier and arrow keys can be changed in the mod options.
 
 The Viewpoint target outline can be disabled in the mod options. It remains enabled by default.
+
+Viewpoint starts automatically when entering a save by default. This can be disabled in the Startup section of Mod Options; skipping the setup screen remains an independent option and is disabled by default.
 
 Container contents are collapsed into a separate submenu for each container by default, keeping long inventories out of the main interaction list. This behavior can be disabled in the mod options.
 
