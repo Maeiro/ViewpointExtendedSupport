@@ -2,9 +2,11 @@
 
 Optional compatibility bridge for Viewpoint on Project Zomboid Build 42.
 
-Current version: 0.4.58.
+Current version: 0.4.59.
 
-The mod uses ZombieBuddy's ByteBuddy runtime patching API and does not modify the Viewpoint JAR. It adds vehicle camera switching, optional cascading Viewpoint interaction menus, Simple Context Menu Icons integration, hold-to-use free mouse mode, UI cursor activation, Ergonomic UI integration, and cursor/reticle visibility that follows the actual free-cursor state. Viewpoint controls mouse and reticle visibility while driving. Hold-to-use free mouse mode is enabled by default on Mouse Button 4; its configurable bind can use Shift, Ctrl, Alt, or combinations. Hold-to-use free mouse mode leaves Viewpoint's middle-mouse cursor toggle intact. Firearm aiming, targeting, and projectile visuals are left entirely to Viewpoint.
+The mod uses ZombieBuddy's ByteBuddy runtime patching API and does not modify the Viewpoint JAR. It adds vehicle camera switching, optional cascading Viewpoint interaction menus, Simple Context Menu Icons integration, hold-to-use free mouse mode, UI cursor activation, Ergonomic UI integration, and cursor/reticle visibility that follows the actual free-cursor state. Viewpoint controls mouse and reticle visibility while driving. Hold-to-use free mouse mode is enabled by default on Mouse Button 3; its configurable bind can use Shift, Ctrl, Alt, or combinations. Hold-to-use free mouse mode leaves Viewpoint's middle-mouse cursor toggle intact. Firearm aiming, targeting, and projectile visuals are left entirely to Viewpoint.
+
+Vehicle camera mode defaults to keeping the previous view while in a vehicle. Viewpoint starts automatically when entering a save by default; both defaults can be changed in Mod Options.
 
 When cascading interaction menus are enabled, grouped actions open a nested list with a `< Back` entry; final actions still run through Viewpoint's original handlers. The setting is enabled by default and can be changed in the mod options.
 
@@ -16,7 +18,7 @@ Automatic UI cursor support centers the mouse once when an inventory or supporte
 
 When Wolf Extraction Quest is installed, its Extraction Tracker starts closed whenever a save is loaded. This behavior can be changed in the mod options; the tracker can still be opened manually in-game.
 
-By default, Viewpoint shows a single `View options` row when you look at an interactable object. It only builds the full interaction menu after that row is selected, reducing the work done while scanning nearby objects. This behavior can be disabled in the mod options.
+By default, Viewpoint builds the full interaction menu when you look at an interactable object. The optional `Show View options before building interaction menus` setting replaces it with a single `View options` row and builds the full menu after selection.
 
 Nearby Viewpoint interaction targets can be cycled with the Left and Right arrow keys or Alt+mouse wheel by default. The scroll modifier and arrow keys can be changed in the mod options.
 
@@ -24,7 +26,7 @@ The Viewpoint target outline can be disabled in the mod options. It remains enab
 
 Viewpoint starts automatically when entering a save by default. This can be disabled in the Startup section of Mod Options; skipping the setup screen remains an independent option and is disabled by default.
 
-Container contents are collapsed into a separate submenu for each container by default, keeping long inventories out of the main interaction list. This behavior can be disabled in the mod options.
+Container contents appear in the main interaction list by default. They can be collapsed into a separate submenu for each container through Mod Options.
 
 Viewpoint interaction rows retain icons attached to the original vanilla context-menu actions, including item-specific textures supplied through `itemForTexture` in nested actions. When Context Menu Icons Core and an icon pack are active, matching pack icons are also used as a fallback; the core mod is optional.
 

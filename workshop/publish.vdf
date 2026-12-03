@@ -2,7 +2,7 @@
 {
 	"appid"		"108600"
 	"publishedfileid"		"3812978679"
-	"contentfolder"		"C:/PZMods/ViewpointExtendedSupport/build/steam-release-0.4.58/content"
+	"contentfolder"		"C:/PZMods/ViewpointExtendedSupport/build/steam-release-0.4.59/content"
 	"previewfile"		"D:\\SteamCMD\\workshop\\ViewpointExtendedSupport\\preview.gif"
 	"visibility"		"0"
 	"title"		"Viewpoint Extended Support"
@@ -11,13 +11,13 @@ Quality-of-life, control, and compatibility improvements for Project Viewpoint i
 
 [h2]Camera and mouse controls[/h2]
 [h3]Vehicle camera[/h3]
-[list][*]Choose a vehicle camera mode: force third person while driving and return to first person on exit, preserve the previous perspective in and out of the vehicle, or disable camera switching.[*]Project Viewpoint controls mouse and reticle visibility while driving.[*]Start Viewpoint automatically when entering a save by default, or disable automatic startup in Mod Options. Skipping its setup screen is a separate option and is disabled by default.[/list]
+[list][*]Choose a vehicle camera mode: force third person while driving and return to first person on exit, preserve the previous perspective in and out of the vehicle, or disable camera switching. Keeping the previous view is selected by default.[*]Project Viewpoint controls mouse and reticle visibility while driving.[*]Start Viewpoint automatically when entering a save by default, or disable automatic startup in Mod Options. Skipping its setup screen is a separate option and is disabled by default.[/list]
 [h3]Mouse control[/h3]
-[list][*]Hold Mouse Button 4 to release the mouse for free cursor movement; configure the key and Shift, Ctrl, or Alt modifiers.[*]Automatically release and center the cursor when opening supported menus and inventories, keep it free while they remain open, and center it again when reopened.[*]Preserves Viewpoint’s native middle-mouse cursor toggle.[/list]
+[list][*]Hold Mouse Button 3 to release the mouse for free cursor movement; configure the key and Shift, Ctrl, or Alt modifiers.[*]Automatically release and center the cursor when opening supported menus and inventories, keep it free while they remain open, and center it again when reopened.[*]Preserves Viewpoint’s native middle-mouse cursor toggle.[/list]
 [h2]Inventory improvements[/h2]
 [list][*]Supports vanilla and Ergonomic UI inventories.[*]Prioritizes inventory mouse-wheel scrolling and can hide the Viewpoint interaction menu while an inventory is open; both behaviors are enabled by default.[*]Keeps mouse look and interaction available when inventory panels are collapsed.[/list]
 [h2]Interaction improvements[/h2]
-[list][*]Shows the current target in the interaction heading, such as [i]Interact with Ground[/i].[*]Cycle nearby targets with Left/Right arrows or Alt + Mouse Wheel; binds and modifiers are configurable.[*]Optional cascading interaction menus, container contents, and deferred [i]View options[/i] loading.[*]Preserves vanilla interaction icons and optionally integrates with Simple Context Menu Icons.[*]Optionally disables Viewpoint’s yellow target outline; enabled by default.[/list]
+[list][*]Shows the current target in the interaction heading, such as [i]Interact with Ground[/i].[*]Cycle nearby targets with Left/Right arrows or Alt + Mouse Wheel; binds and modifiers are configurable.[*]Optional cascading interaction menus. Container contents are shown inline by default, and [i]View options[/i] are built immediately; both behaviors can be changed in Mod Options.[*]Preserves vanilla interaction icons and optionally integrates with Simple Context Menu Icons.[*]Optionally disables Viewpoint’s yellow target outline; enabled by default.[/list]
 [h2]Neat Lockpicking compatibility[/h2]
 When Neat Lockpicking is installed, its PickLock and crowbar actions appear directly in Viewpoint’s interaction list for eligible locked doors. Neat’s normal tool, skill, and fatigue requirements apply. Neat Lockpicking is optional.
 
@@ -26,12 +26,12 @@ When ProjectRPGExpanded is installed, its player HUD hides while Viewpoint UI in
 [list][*]Companion Dogs: camera-aware companion name tags.[*]Wolf Extraction Quest: optionally starts the Extraction Tracker closed when loading a save.[*]Supports one-bit PNG clothing masks used by clothing mods such as Spongie Clothing.[/list]
 
 [h2]Latest update[/h2]
-[list][*]Viewpoint now starts automatically when entering a save by default; skipping its setup screen remains optional and disabled by default.[*]Defers character scene capture when a static model transform is not ready, avoiding a null matrix in Viewpoint's scene builder.[*]Fixed the one-bit PNG clothing mask hook so Viewpoint receives the decoded image.[*]Added compatibility for one-bit PNG clothing masks that Viewpoint's decoder cannot read directly.[*]Removed Project A-Life-specific integrations; Companion Dogs camera-aware name tags remain available.[*]Delegated vehicle mouse and reticle visibility to Project Viewpoint.[*]Added Neat Lockpicking door actions to Viewpoint's targeted interactions.[/list]
+[list][*]Defaults: hold free mouse with Mouse Button 3, keep the previous view in vehicles, show container contents inline, and build Viewpoint options immediately.[*]Viewpoint starts automatically when entering a save by default; skipping its setup screen remains optional and disabled by default.[*]Defers character scene capture when a static model transform is not ready, avoiding a null matrix in Viewpoint's scene builder.[*]Fixed the one-bit PNG clothing mask hook so Viewpoint receives the decoded image.[*]Added compatibility for one-bit PNG clothing masks that Viewpoint's decoder cannot read directly.[*]Removed Project A-Life-specific integrations; Companion Dogs camera-aware name tags remain available.[*]Delegated vehicle mouse and reticle visibility to Project Viewpoint.[*]Added Neat Lockpicking door actions to Viewpoint's targeted interactions.[/list]
 
 [h2]Configuration and requirements[/h2]
 Configure features and key binds in categorized in-game Mod Options. Automatic Viewpoint startup is enabled by default; diagnostic logging and setup-screen skipping are disabled by default. Requires Project Viewpoint, ZombieBuddy 2.3.0 or newer, and Project Zomboid Build 42.20+. Other integrations are optional and only needed for their respective features.
 
 Workshop ID: 3812978679
 Mod ID: ViewpointExtendedSupport"
-		"changenote" "0.4.58: Enable automatic Viewpoint startup by default when entering a save."
+		"changenote" "0.4.59: Update free mouse, vehicle camera, container submenu, and View options defaults."
 }

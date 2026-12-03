@@ -28,7 +28,7 @@ if PZAPI and PZAPI.ModOptions then
     local modOptions = PZAPI.ModOptions:create("ViewpointExtendedSupport", "Viewpoint Extended Support")
     modOptions:addTitle("Cursor and Interface")
     options.holdCursor = modOptions:addTickBox("HoldFreeCursor", "Hold a key to use free mouse", true)
-    options.cursorKey = modOptions:addKeyBind("FreeCursorKey", "Free mouse hold key", mouseButtonOrFallback(3, 1003))
+    options.cursorKey = modOptions:addKeyBind("FreeCursorKey", "Free mouse hold key", mouseButtonOrFallback(2, 1002))
     options.cursorModifier = addModifierOption(modOptions, "FreeCursorModifier", "Free mouse modifiers", 1)
     options.autoUi = modOptions:addTickBox("AutoFreeCursorInUI", "Automatically use free mouse in inventories and menus", true)
     options.ergonomicUi = modOptions:addTickBox("ErgonomicUIIntegration", "Integrate with Ergonomic UI", true)
@@ -40,13 +40,13 @@ if PZAPI and PZAPI.ModOptions then
     modOptions:addTitle("Vehicle Camera")
     options.vehicleCameraMode = modOptions:addComboBox("VehicleCameraMode", "Vehicle camera mode")
     options.vehicleCameraMode:addItem("Off", false)
-    options.vehicleCameraMode:addItem("Third person in vehicle, first person on exit", true)
-    options.vehicleCameraMode:addItem("Keep previous view in vehicle", false)
+    options.vehicleCameraMode:addItem("Third person in vehicle, first person on exit", false)
+    options.vehicleCameraMode:addItem("Keep previous view in vehicle", true)
 
     modOptions:addTitle("Interaction Menu")
     options.groupContextMenuActions = modOptions:addTickBox("GroupContextMenuActions", "Use cascading Viewpoint interaction menus", true)
-    options.cascadeContainerContents = modOptions:addTickBox("CascadeContainerContents", "Show container contents in a submenu", true)
-    options.lazyInteractionOptions = modOptions:addTickBox("LazyInteractionOptions", "Show View options before building interaction menus", true)
+    options.cascadeContainerContents = modOptions:addTickBox("CascadeContainerContents", "Show container contents in a submenu", false)
+    options.lazyInteractionOptions = modOptions:addTickBox("LazyInteractionOptions", "Show View options before building interaction menus", false)
     options.disableTargetOutline = modOptions:addTickBox("DisableTargetOutline", "Disable Viewpoint target outline", false)
     options.interactionPreviousKey = modOptions:addKeyBind("InteractionPreviousKey", "Previous nearby interaction target", DEFAULT_PREVIOUS_INTERACTION_KEY)
     options.interactionNextKey = modOptions:addKeyBind("InteractionNextKey", "Next nearby interaction target", DEFAULT_NEXT_INTERACTION_KEY)
@@ -73,10 +73,10 @@ local VEHICLE_CAMERA_FORCE_THIRD_PERSON = 2
 local VEHICLE_CAMERA_KEEP_PREVIOUS_VIEW = 3
 
 local function vehicleCameraMode()
-    local mode = optionValue(options.vehicleCameraMode, VEHICLE_CAMERA_FORCE_THIRD_PERSON)
+    local mode = optionValue(options.vehicleCameraMode, VEHICLE_CAMERA_KEEP_PREVIOUS_VIEW)
     if mode == VEHICLE_CAMERA_OFF or mode == VEHICLE_CAMERA_FORCE_THIRD_PERSON
             or mode == VEHICLE_CAMERA_KEEP_PREVIOUS_VIEW then return mode end
-    return VEHICLE_CAMERA_FORCE_THIRD_PERSON
+    return VEHICLE_CAMERA_KEEP_PREVIOUS_VIEW
 end
 
 local function modifierMask(option, fallback)
@@ -88,7 +88,7 @@ local function syncConfiguration()
     if not Support or not Support.configure then return end
     Support.configure(
         optionValue(options.holdCursor, true),
-        optionValue(options.cursorKey, 1003),
+        optionValue(options.cursorKey, 1002),
         optionValue(options.autoUi, true),
         optionValue(options.diagnostics, false),
         optionValue(options.skipSetup, false),
@@ -103,7 +103,7 @@ local function syncConfiguration()
         )
     end
     if Support.configureContainerContentsCascade then
-        Support.configureContainerContentsCascade(optionValue(options.cascadeContainerContents, true))
+        Support.configureContainerContentsCascade(optionValue(options.cascadeContainerContents, false))
     end
     if Support.setTargetOutlineDisabled then
         Support.setTargetOutlineDisabled(optionValue(options.disableTargetOutline, false))
@@ -806,7 +806,7 @@ local function lazyInteractionHarvest(originalHarvest, player, target)
     local function harvest()
         return originalHarvest(player, target)
     end
-    if not optionValue(options.lazyInteractionOptions, true)
+    if not optionValue(options.lazyInteractionOptions, false)
             or not Support or type(Support.requestInteractionOptions) ~= "function" then
         pendingInteractionTarget = nil
         pendingInteractionTicks = 0
