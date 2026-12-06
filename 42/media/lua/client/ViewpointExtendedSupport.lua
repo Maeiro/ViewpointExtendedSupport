@@ -36,7 +36,7 @@ if PZAPI and PZAPI.ModOptions then
 
     modOptions:addTitle("Inventory")
     options.proximityInventoryOnlyAutoExpand = modOptions:addTickBox("ProximityInventoryOnlyAutoExpand",
-        "Only auto-expand ProximityInventory in Viewpoint UI", false)
+        "Only auto-expand ProximityInventory in Viewpoint UI", true)
 
     options.hidePlayerHud = modOptions:addTickBox("HidePDAPlayerHudInViewpointInventory",
         "UI_ViewpointExtendedSupport_HidePlayerHud", true, "UI_ViewpointExtendedSupport_HidePlayerHudTooltip")
@@ -307,14 +307,6 @@ local function installVanillaInventoryCursorIntegration()
     end
 end
 
-local function proximityInventoryEnabled()
-    local current = rawget(_G, "ProximityInventory")
-    if type(current) == "table" then return current.isEnabled ~= false end
-
-    local legacy = rawget(_G, "ProxInv")
-    return type(legacy) == "table" and legacy.isToggled == true
-end
-
 local function isProximityInventoryContainer(container)
     if not container then return false end
 
@@ -345,8 +337,7 @@ local function installProximityInventoryViewpointIntegration()
     local originalRefresh = screen.refresh
     local wrapper = function(self, ...)
         local result = originalRefresh(self, ...)
-        if not optionValue(options.proximityInventoryOnlyAutoExpand, false)
-                or not proximityInventoryEnabled() then
+        if not optionValue(options.proximityInventoryOnlyAutoExpand, true) then
             return result
         end
 
