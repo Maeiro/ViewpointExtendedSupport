@@ -34,6 +34,10 @@ if PZAPI and PZAPI.ModOptions then
     options.ergonomicUi = modOptions:addTickBox("ErgonomicUIIntegration", "Integrate with Ergonomic UI", true)
     options.hideInteractionMenuWhenInventoryOpen = modOptions:addTickBox("HideInteractionMenuWhenInventoryOpen", "Hide Viewpoint menu and reserve scroll for inventory", true)
 
+    modOptions:addTitle("Inventory")
+    options.proximityInventoryOnlyAutoExpand = modOptions:addTickBox("ProximityInventoryOnlyAutoExpand",
+        "Only auto-expand ProximityInventory in Viewpoint UI", false)
+
     options.hidePlayerHud = modOptions:addTickBox("HidePDAPlayerHudInViewpointInventory",
         "UI_ViewpointExtendedSupport_HidePlayerHud", true, "UI_ViewpointExtendedSupport_HidePlayerHudTooltip")
 
@@ -303,6 +307,76 @@ local function installVanillaInventoryCursorIntegration()
     end
 end
 
+local function proximityInventoryEnabled()
+    local current = rawget(_G, "ProximityInventory")
+    if type(current) == "table" then return current.isEnabled ~= false end
+
+    local legacy = rawget(_G, "ProxInv")
+    return type(legacy) == "table" and legacy.isToggled == true
+end
+
+local function isProximityInventoryContainer(container)
+    if not container then return false end
+
+    local current = rawget(_G, "ProximityInventory")
+    if type(current) == "table" and current.itemContainer
+            and current.itemContainer[0] == container then
+        return true
+    end
+
+    local legacy = rawget(_G, "ProxInv")
+    if type(legacy) == "table" and legacy.buttonCache
+            and legacy.buttonCache.inventory == container then
+        return true
+    end
+
+    if type(container.getType) == "function" then
+        local ok, containerType = pcall(container.getType, container)
+        return ok and containerType == "proxInv"
+    end
+    return false
+end
+
+local function installProximityInventoryViewpointIntegration()
+    local screen = rawget(_G, "ViewpointInvScreen")
+    if type(screen) ~= "table" or type(screen.refresh) ~= "function"
+            or screen._viewpointSupportProximityInventoryRefresh == screen.refresh then return end
+
+    local originalRefresh = screen.refresh
+    local wrapper = function(self, ...)
+        local result = originalRefresh(self, ...)
+        if not optionValue(options.proximityInventoryOnlyAutoExpand, false)
+                or not proximityInventoryEnabled() then
+            return result
+        end
+
+        local sections = self.nearby and self.nearby.sections
+        if type(sections) ~= "table" then return result end
+
+        local hasProximityInventory = false
+        for _, section in ipairs(sections) do
+            if isProximityInventoryContainer(section.container) then
+                hasProximityInventory = true
+                break
+            end
+        end
+        if not hasProximityInventory then return result end
+
+        for _, section in ipairs(sections) do
+            if not section._viewpointSupportProximityFoldInitialized then
+                if not isProximityInventoryContainer(section.container) then
+                    section.folded = true
+                end
+                section._viewpointSupportProximityFoldInitialized = true
+            end
+        end
+        return result
+    end
+
+    screen.refresh = wrapper
+    screen._viewpointSupportProximityInventoryRefresh = wrapper
+end
+
 local function installErgonomicUIIntegration()
     if not optionValue(options.ergonomicUi, true) then return end
     if not ErgUIPanel then return end
@@ -382,6 +456,15 @@ local vehicleCameraModeOnEntry
 local previousThirdPersonView
 local lastOnFootThirdPersonView
 
+local function setThirdPersonIfNeeded(target)
+    if not Support or type(Support.setThirdPerson) ~= "function" then return end
+    if type(Support.isThirdPerson) == "function" then
+        local ok, current = pcall(Support.isThirdPerson)
+        if ok and current == target then return end
+    end
+    pcall(Support.setThirdPerson, target)
+end
+
 local function rememberOnFootCamera()
     if playerIsInVehicle()
             or not Support or type(Support.isViewEnabled) ~= "function"
@@ -414,20 +497,20 @@ local function onEnterVehicle(player)
     end
     vehicleCameraForced = true
     if mode == VEHICLE_CAMERA_FORCE_THIRD_PERSON then
-        Support.setThirdPerson(true)
+        setThirdPersonIfNeeded(true)
     elseif previousThirdPersonView ~= nil then
-        Support.setThirdPerson(previousThirdPersonView)
+        setThirdPersonIfNeeded(previousThirdPersonView)
     end
 end
 
 local function onExitVehicle(player)
     if player and player ~= getSpecificPlayer(0) then return end
-    if vehicleCameraForced and Support and Support.setThirdPerson then
+    if vehicleCameraForced then
         if vehicleCameraModeOnEntry == VEHICLE_CAMERA_FORCE_THIRD_PERSON then
-            Support.setThirdPerson(false)
+            setThirdPersonIfNeeded(false)
         elseif vehicleCameraModeOnEntry == VEHICLE_CAMERA_KEEP_PREVIOUS_VIEW
                 and previousThirdPersonView ~= nil then
-            Support.setThirdPerson(previousThirdPersonView)
+            setThirdPersonIfNeeded(previousThirdPersonView)
         end
     end
     vehicleCameraForced = false
@@ -435,30 +518,10 @@ local function onExitVehicle(player)
     previousThirdPersonView = nil
 end
 
-local function maintainVehicleCamera()
+local function restoreVehicleCameraWhenDisabled()
     if not vehicleCameraForced then return end
     if vehicleCameraMode() == VEHICLE_CAMERA_OFF then
         onExitVehicle(nil)
-        return
-    end
-    if not playerIsInVehicle()
-            or not Support or type(Support.isViewEnabled) ~= "function"
-            or type(Support.isThirdPerson) ~= "function"
-            or type(Support.setThirdPerson) ~= "function" then return end
-    local enabledOk, enabled = pcall(Support.isViewEnabled)
-    if not enabledOk or enabled ~= true then return end
-
-    local target
-    if vehicleCameraModeOnEntry == VEHICLE_CAMERA_FORCE_THIRD_PERSON then
-        target = true
-    elseif vehicleCameraModeOnEntry == VEHICLE_CAMERA_KEEP_PREVIOUS_VIEW then
-        target = previousThirdPersonView
-    end
-    if target == nil then return end
-
-    local viewOk, thirdPerson = pcall(Support.isThirdPerson)
-    if viewOk and thirdPerson ~= target then
-        pcall(Support.setThirdPerson, target)
     end
 end
 
@@ -1119,7 +1182,7 @@ end
 Events.OnTick.Add(function()
     tickCounter = tickCounter + 1
     rememberOnFootCamera()
-    maintainVehicleCamera()
+    restoreVehicleCameraWhenDisabled()
     closeExtractionTrackerOnLoad()
     installCursorWindowHooks()
     if pendingInteractionTarget then
@@ -1136,6 +1199,7 @@ Events.OnTick.Add(function()
         PlayerHudVisibility.install(options.hidePlayerHud)
         syncConfiguration()
         installVanillaInventoryCursorIntegration()
+        installProximityInventoryViewpointIntegration()
         installErgonomicUIIntegration()
         installContextMenuIconsIntegration()
         installViewpointVanillaMenuIconsIntegration()
@@ -1154,6 +1218,7 @@ Events.OnGameStart.Add(function()
     rememberOnFootCamera()
     installCursorWindowHooks()
     installVanillaInventoryCursorIntegration()
+    installProximityInventoryViewpointIntegration()
     installErgonomicUIIntegration()
     installContextMenuIconsIntegration()
     installViewpointVanillaMenuIconsIntegration()
